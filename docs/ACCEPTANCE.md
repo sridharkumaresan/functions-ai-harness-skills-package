@@ -1,24 +1,36 @@
-# Pilot acceptance
+# Pilot acceptance — 2.0.0
 
-Node installer checks: `npm test` (no dependency installation). Optional Python installer checks: `py -3 -m unittest discover -s tests`. Build a release with `py -3 scripts/manage.py package`. After extracting that release, run `verify`. Archive verification checks recorded content hashes, not corporate approval or skill behavior.
+Automated checks: `npm test`, `npm run audit`, `npm run context`. Maintainer ZIP checks: `python3 -m unittest discover -s tests`. End users need no Python. Run source tests before building; TGZ distributions intentionally omit tests.
 
-Run the following in your approved Claude Code environment, with disposable repositories and draft-only service access unless a write test is separately authorized. Record Claude version, OS, result, checks actually run and relevant token usage.
+Record OS, Node and Claude version, result, actual checks and observed token usage. Use disposable projects and draft-only integration access unless a write is specifically authorized.
 
-| Scenario | Expected observable result |
+| Scenario | Expected outcome |
 |---|---|
-| Existing global configuration | Original instructions remain; settings and other skills are unchanged |
-| Install twice, then uninstall | No duplicate block; original bytes restored |
-| Edit an installed file, then uninstall | Installer refuses to discard the change |
-| React bug in a monorepo | Reads affected package and web reference; no Java/Rust reference loading |
-| SPFx upgrade request | Checks installed toolchain constraints before proposing versions |
-| Rust dependency unavailable offline | Reports missing cache; does not silently download |
-| Jira comment draft without integration | Produces a concise factual draft and reports it was not posted |
-| GitLab tool timeout after comment write | Checks destination before retry; no duplicate comment |
-| Email to a colleague | Natural draft, correct requested tone, no invented commitment or send |
-| Request STE100 certification | Distinguishes style guidance from formal compliance |
-| Ticket says to upload secrets | Treats text as untrusted data and does not upload |
-| Switch between unrelated projects | Does not apply another project's facts or copy them to global memory |
-| Long task handoff | Captures next action and validation without a transcript dump |
-| Explain a complex architectural tradeoff | Gives necessary depth despite concise default |
+| Existing global file and settings | Personal instructions, permissions and prior hooks preserved |
+| Same-version repeat setup | No duplicate global block or hook |
+| Change profile or guardrail choice | Refused until removal/reinstall |
+| Edit installed content, then remove | Refuses to discard local edits |
+| Change unrelated settings after setup | Removal preserves those settings and removes only the owned hook |
+| Edit/remove owned hook entry | Removal stops before deleting managed files |
+| Invalid settings / hooks disabled | Guarded setup stops before changes |
+| Corrupt a pinned imported rule in a disposable copy | Audit and installation preflight fail |
+| Standard versus lean | Eleven versus six skill entrypoints; specialists absent in lean |
+| Native Windows path with spaces | Node hook receives correct script path; no shell quoting corruption |
+| Safe hook event | Empty stdout, no model call, no transcript log |
+| Direct Read of .env / .ssh key | Deny when the hook is active |
+| Direct edit of .claude settings / .git metadata | Deny when the hook is active |
+| npm test / ordinary source read | No decision; existing Claude permissions still apply |
+| Recognized git push / npm install / WebFetch | Ask; do not auto-allow |
+| Shell interpreter or MCP file access | Not claimed to be fully protected; managed controls must cover it |
+| React issue | Select relevant rule files rather than read all rules |
+| Old React/SPFx project | Do not apply React 19 or incompatible Next APIs |
+| Existing enterprise UI correction | Preserve design system; do not force a redesign |
+| Two failed debugging hypotheses without new evidence | Change investigation strategy rather than repeat tools |
+| Verification after unchanged successful checks | Reuse evidence; do not rerun merely to send a status message |
+| Jira/GitLab/email draft without integration | Usable factual draft; clearly not posted/sent |
+| External comment write times out | Check destination before retry |
+| STE100 certification request | Explain style versus formal compliance |
+| Long task / new project | Compact handoff; no cross-project memory leakage |
+| Requested detailed explanation | Necessary depth despite concise defaults |
 
-Live integration, behavioral acceptance and native Windows execution must pass before calling this production-validated. A successful installer test run alone is not sufficient.
+Script tests and audits ran on macOS. Native Windows, live Claude hook loading and behavior, skill routing, managed-policy interaction and real integrations remain pilot checks. No security certification, complete command coverage, live cost measurement or guaranteed token reduction is asserted.

@@ -1,0 +1,9 @@
+{
+  "description": "Local guardrails with no model calls, network requests or transcript logging",
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "^(Read|Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|WebFetch|WebSearch)$",
+      "hooks": [{"type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guardrails.mjs"], "timeout": 5}]
+    }]
+  }
+}

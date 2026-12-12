@@ -1,0 +1,10 @@
+# Stable local-source line endings on Windows.
+* text=auto eol=lf
+# Preserve byte-exact upstream content for provenance hashes.
+third-party/snapshots/** -text
+plugin/skills/arch-react-performance/rules/** -text
+plugin/skills/arch-react-composition/rules/** -text
+plugin/skills/arch-ui-design/references/upstream-design.md -text
+plugin/skills/arch-*/LICENSE.txt -text
+*.zip binary
+*.tgz binary

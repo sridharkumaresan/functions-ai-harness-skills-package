@@ -1,78 +1,92 @@
-# Architect Harness 1.1.0
+# Architect Harness 2.0.0
 
-Portable, offline configuration for **Claude Code**, aimed at a senior web architect and a team working across multiple repositories. This is an internally reviewable starter release, not Barclays-approved policy or a replacement for your managed Claude installation.
+An offline-installable Claude Code package for architects and developers: shared working preferences, selectively loaded skills, onboarding, and optional local guardrails. It supports Windows-first installation with Node/npm; no Python or dependency download is needed on the work computer.
 
-For the complete architecture, file inventory, skill behavior, commands, memory model, limitations and rollout details, see [Complete Package Reference](docs/PACKAGE-REFERENCE.md).
+[Complete package reference](docs/PACKAGE-REFERENCE.md) · [Public skill research](docs/PUBLIC-SKILLS-RESEARCH.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
-## Windows: start here
+## What is included
 
-Prerequisites: organization-provided Claude Code and Node.js 18 or later with npm (prefer your organization’s supported Node release). Python is not needed. This package has no npm dependencies and needs no internet downloads or administrator rights. Do not run `npm install` or `npx` for the extracted ZIP; run the local npm scripts below. If PowerShell blocks npm.ps1, use `npm.cmd` instead of `npm`. Claude itself still needs your approved model service; offline installation does not mean offline inference.
+- Six local skills: engineering, GitLab, Jira, writing, handoffs and onboarding.
+- Five adapted public skills: Vercel React performance and composition, Anthropic frontend design, Superpowers debugging and verification.
+- Pinned sources, original snapshots, licenses and SHA-256 provenance checks.
+- A local `PreToolUse` hook for direct credential-file access, direct control-file edits, and confirmation of recognized risky commands and web requests.
+- Standard and lean installation profiles, installed-file checks and approximate context-overhead reporting.
 
-1. Obtain the ZIP and its SHA-256 from your approved internal channel. Compare the ZIP hash against the value from a trusted release channel:
+The package has no authenticated connectors, background agents or automatic memory database. Hooks are limited defense in depth, not a sandbox or proof of correct work. See the reference for exact coverage and gaps. Corporate review and native Windows/Claude validation remain necessary.
+
+## Windows setup
+
+Use your approved Node.js/npm and Claude Code installations. Node >=18 is declared for compatibility; prefer your organization's supported version. Transfer the release through an approved channel. Compare the archive hash against a trusted value, extract it, then open PowerShell inside the folder:
 
 ```powershell
-Get-FileHash .\architect-harness-1.1.0.zip -Algorithm SHA256
-Expand-Archive .\architect-harness-1.1.0.zip -DestinationPath .\architect-harness-1.1.0
-Set-Location .\architect-harness-1.1.0
 npm run verify
 npm run setup:preview
 npm run setup
+npm run doctor
+npm run context
 ```
 
-The default destination is `%USERPROFILE%\.claude`. The Node installer also honors `CLAUDE_CONFIG_DIR`. Use `npm run setup -- --target "C:\approved\claude-home"` if your organization uses a different Claude configuration directory. Preview before applying. Close Claude sessions during installation; do not run installers concurrently.
+`verify` works on our release ZIP, which includes `SHA256SUMS.json`. Skip it for a Git clone or GitHub's automatic source ZIP; use `npm run audit` there instead. No `npm install` or `npx` is needed. If PowerShell blocks `npm.ps1`, use `npm.cmd` instead.
 
-2. Restart Claude Code. Run `claude --version`, then inspect `/help`, `/memory` and available skills in the installed client. Try `/arch-writing Draft a short email asking a teammate to review an MR by Thursday.` Confirm that it drafts and does not send. Use `docs/ACCEPTANCE.md` for the pilot checks.
-3. Copy and complete `templates/CLAUDE.project.md` as `CLAUDE.md` in each repository **only if one does not already exist**. Otherwise merge the useful facts into the existing file. Do not copy all framework references into it.
+Restart Claude Code and check that the hook and skills appear in the client's configuration. Try `/arch-onboarding` and a harmless coding or email-draft request. `doctor` verifies local files and registration; it cannot prove the client loaded them.
 
-Installation preserves existing global `CLAUDE.md` bytes and appends a marked preference block. It installs only the five `arch-*` skill directories. It does not change settings, permissions, models, hooks, authentication, MCP servers or existing marketplace skills. File collisions stop installation. Backups and ownership records live in `.claude/.architect-harness`.
+By default, npm setup installs the standard profile and registers the hook in your user-level `settings.json`, preserving existing settings and hook entries. This uses the documented command-plus-args hook form; older managed Claude versions may not support it. If hooks are prohibited or unsupported, use the explicitly unguarded route:
 
-To remove, preview and then apply:
+```powershell
+npm run setup:skills-only
+```
+
+For a smaller skill discovery surface (six local skills, no imported specialists):
+
+```powershell
+npm run setup:preview -- --profile lean
+npm run setup -- --profile lean
+```
+
+The target is `CLAUDE_CONFIG_DIR` when set, otherwise your home directory's `.claude` (normally `%USERPROFILE%\.claude`). Override with `-- --target "C:\approved\claude-home"`. Close Claude during installation and do not run installers concurrently.
+
+## Existing 1.x installations
+
+Remove the previous installation using its original package first (`npm run remove`, or its Python uninstall command if originally installed that way). Preserve and reconcile any local edits when removal refuses. Then install 2.0.0. There is no in-place migration, and profile/guardrail changes also require removal followed by setup. Keep the old package for rollback.
+
+## Per-project setup
+
+Merge verified facts from `templates/CLAUDE.project.md` into each project's existing `CLAUDE.md`, or create it if absent. Keep build commands, architecture and project-specific facts there. Do not copy all skills or the full package reference into global/project instructions.
+
+## Removal
 
 ```powershell
 npm run remove:preview
 npm run remove
 ```
 
-Removal restores original files and refuses to discard edits made after installation. If files changed, save your edits elsewhere, reconcile with the installed release, then remove; do not delete the ownership record to force an overwrite. Backups remain for recovery. Updates require uninstalling the previous release first. The installer rolls back caught installation failures; power-loss recovery may require restoring the saved backup. These files are not a security sandbox.
+Removal refuses to discard edits to managed content. It removes only its unchanged hook entry and preserves other settings changes. Original global instructions are restored and backups remain. Manual edits to the owned hook entry must be reconciled before removal.
 
-## Optional: local npm package
+## Local npm package
 
-The release also provides `architect-harness-1.1.0.tgz` for an npm-based team distribution. Install the local file, without a registry fetch:
+A local TGZ supports offline installation of the command:
 
 ```powershell
-npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-1.1.0.tgz
-architect-harness install
-architect-harness install --apply
+npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-2.0.0.tgz
+architect-harness install --guardrails
+architect-harness install --guardrails --apply
+architect-harness doctor
+architect-harness context
 ```
 
-This adds the command; it does not configure Claude until you run `install --apply`. If your npm global directory requires elevated rights, use the ZIP route instead. No publication to any registry has been performed. The package is marked private to prevent accidental public publication; internal publication requires a reviewed metadata change.
+The npm installation itself does not configure Claude. If your global prefix needs elevated rights, use the extracted ZIP route. Before removing the npm command, run `architect-harness uninstall --apply`, then `npm uninstall --global architect-harness`. The TGZ uses an external SHA-256; it does not include the ZIP's verification manifest.
 
-To remove this route, first run `architect-harness uninstall --apply`, then `npm uninstall --global architect-harness`. Removing the npm command alone does not remove Claude configuration. The ZIP supports `npm run verify` through its bundled checksum manifest; for the TGZ, compare the external SHA-256 before installation.
+## Internal marketplace
 
-The original Python installer remains available as an alternative for teams using Python. Both installers use the same ownership record. Do not run them concurrently.
+Choose one distribution route. Publish `plugin/` through your approved plugin marketplace, or individual folders from `plugin/skills/` through the skills marketplace. Do not install duplicate standalone/plugin copies. The plugin includes its hook in `hooks/hooks.json`; individual skill folders do not. Apply the global preferences separately for marketplace distribution. No corporate marketplace or connector is accessed by this package.
 
-## Manual installation without Node or Python
+## Validation and maintenance
 
-Copy each directory from `plugin/skills/` into `%USERPROFILE%\.claude\skills\`, stopping on any existing directory with the same name. Back up `%USERPROFILE%\.claude\CLAUDE.md`, then append the marked block from `global/CLAUDE.md` once. Do not replace existing instructions. Manual removal means removing only these copied directories and the marked block; retain unrelated edits. Automated ownership tracking does not cover manual installations.
+```powershell
+npm test
+npm run audit
+npm run context
+npm pack --offline --ignore-scripts --pack-destination dist
+```
 
-## Choose one skill distribution route
-
-- **Standalone:** use the installer above, or publish the five individual skill folders through your internal skills marketplace.
-- **Plugin:** submit the `plugin/` directory, including `.claude-plugin/plugin.json`, to your internal plugin marketplace. It contains the same skills. Let the platform team supply its required marketplace entry and approval metadata. For an approved local test, use `claude --plugin-dir "C:\path\to\architect-harness-1.1.0\plugin"`; commands are namespaced, for example `/architect-harness:arch-writing`.
-
-Do not install the same skills through both routes. Plugin installation alone does not apply `global/CLAUDE.md`; distribute that short preference block separately through your approved user or managed configuration process. No automatic global instruction loading from plugin-root CLAUDE.md is assumed.
-
-## Contents
-
-| Component | Purpose |
-|---|---|
-| Global preferences | Concise output, scoped discovery, memory discipline and verification |
-| arch-engineering | HTML/CSS/SCSS/JS/TS/JSX/TSX, React/Next/Angular/Vue, SPFx, Java and Rust |
-| arch-gitlab | MR descriptions, evidence-based reviews and authorized operations |
-| arch-jira | Issue comments, progress updates and acceptance criteria |
-| arch-writing | Natural emails and STE100-inspired technical wording |
-| arch-handoff | Compact handoffs and durable, project-scoped memory |
-| docs/OPERATIONS.md | Integration, context and governance decisions |
-| docs/ACCEPTANCE.md | Pilot scenarios and release gates |
-
-Default output is brief, but correctness and consequential detail take priority. This package does not promise a fixed token reduction or formal STE100 compliance. See `docs/SOURCES.md` for the Claude documentation consulted.
+The Python helper is retained only for maintainers building a full ZIP (`python3 scripts/manage.py package`); v2 installation is Node-only. Generated distributions are not committed. No registry publication or open-source license for original local code is implied by a public repository; included third-party components retain their listed licenses.

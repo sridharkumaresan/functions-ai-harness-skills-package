@@ -1,57 +1,37 @@
+"""Maintainer ZIP tests; users do not need Python."""
 import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
+import json
 
 spec = importlib.util.spec_from_file_location('manage', Path(__file__).resolve().parents[1] / 'scripts/manage.py')
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
-class InstallerTests(unittest.TestCase):
-    def test_dry_run(self):
-        with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / 'absent'
-            m.install(p, False)
-            self.assertFalse(p.exists())
+class PackageTests(unittest.TestCase):
+    def seed(self, p):
+        for name in m.FILES:
+            (p / name).write_text('2.0.0' if name == 'VERSION' else 'test')
+        for name in m.DIRECTORIES:
+            (p / name).mkdir()
+        (p / 'plugin/SKILL.md').write_text('fixture')
 
-    def test_preserve_idempotent_restore(self):
+    def test_archive_uses_allowlist_and_valid_hashes(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d)
-            original = b'Existing instructions\r\n'
-            (p / 'CLAUDE.md').write_bytes(original)
-            (p / 'settings.json').write_text('{"existing": true}')
-            m.install(p, True)
-            installed = (p / 'CLAUDE.md').read_bytes()
-            self.assertTrue(installed.startswith(original))
-            m.install(p, True)
-            self.assertEqual(installed, (p / 'CLAUDE.md').read_bytes())
-            m.uninstall(p, True)
-            self.assertEqual(original, (p / 'CLAUDE.md').read_bytes())
-            self.assertEqual('{"existing": true}', (p / 'settings.json').read_text())
+            p = Path(d); self.seed(p)
+            (p / '.env').write_text('must not ship')
+            (p / 'unrelated.txt').write_text('must not ship')
+            with zipfile.ZipFile(m.package(p)) as z:
+                self.assertNotIn('.env', z.namelist())
+                self.assertNotIn('unrelated.txt', z.namelist())
+                for name, checksum in json.loads(z.read('SHA256SUMS.json')).items():
+                    self.assertEqual(m.digest(z.read(name)), checksum)
 
-    def test_edit_protection(self):
+    def test_reject_private_file_inside_included_folder(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d)
-            m.install(p, True)
-            (p / 'CLAUDE.md').write_text('User edit')
-            with self.assertRaises(ValueError): m.uninstall(p, True)
-            self.assertEqual('User edit', (p / 'CLAUDE.md').read_text())
-
-    def test_collision_is_atomic(self):
-        with tempfile.TemporaryDirectory() as d:
-            p = Path(d)
-            f = p / 'skills/arch-writing/SKILL.md'
-            f.parent.mkdir(parents=True)
-            f.write_text('Local skill')
-            with self.assertRaises(ValueError): m.install(p, True)
-            self.assertFalse((p / 'CLAUDE.md').exists())
-            self.assertEqual('Local skill', f.read_text())
-
-    def test_symlink_refused(self):
-        with tempfile.TemporaryDirectory() as d:
-            p = Path(d)
-            (p / 'real').mkdir()
-            (p / 'linked').symlink_to(p / 'real', target_is_directory=True)
-            with self.assertRaises(ValueError): m.install(p / 'linked', True)
+            p = Path(d); self.seed(p); (p / 'scripts/.env').write_text('secret')
+            with self.assertRaises(ValueError): m.package(p)
 
 if __name__ == '__main__': unittest.main()

@@ -1,18 +1,37 @@
 {
   "name": "architect-harness",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Offline Claude Code skills and user configuration installer",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=18" },
-  "bin": { "architect-harness": "scripts/manage.mjs" },
-  "files": ["scripts/manage.mjs", "global", "plugin", "templates", "docs", "VERSION", "README.md"],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "architect-harness": "scripts/manage.mjs"
+  },
+  "files": [
+    "scripts/manage.mjs",
+    "global",
+    "plugin",
+    "templates",
+    "docs",
+    "VERSION",
+    "README.md",
+    "third-party",
+    "THIRD-PARTY-NOTICES.md",
+    "scripts/audit.mjs"
+  ],
   "scripts": {
-    "setup:preview": "node scripts/manage.mjs install",
-    "setup": "node scripts/manage.mjs install --apply",
+    "setup:preview": "node scripts/manage.mjs install --guardrails",
+    "setup": "node scripts/manage.mjs install --guardrails --apply",
     "remove:preview": "node scripts/manage.mjs uninstall",
     "remove": "node scripts/manage.mjs uninstall --apply",
     "verify": "node scripts/manage.mjs verify",
-    "test": "node --test tests/manage.test.mjs"
+    "test": "node --test tests/manage.test.mjs tests/guardrails.test.mjs tests/audit.test.mjs",
+    "setup:skills-only": "node scripts/manage.mjs install --apply",
+    "doctor": "node scripts/manage.mjs doctor",
+    "context": "node scripts/manage.mjs context",
+    "audit": "node scripts/audit.mjs"
   }
 }

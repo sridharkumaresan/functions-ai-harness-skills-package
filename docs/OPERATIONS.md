@@ -1,27 +1,28 @@
-# Operating model
+# Operating practices — 2.0.0
+
+Start with the README setup and `/arch-onboarding`. Use standard for access to the five reviewed public skill adaptations, or lean for the six local skills. Keep one distribution route installed; do not duplicate skills and hooks through a plugin and user-level setup.
 
 ## Context and memory
 
-Keep the global block short. Skill names and descriptions create some discovery overhead; bodies and stack references should be used only when relevant. Do not install dozens of near-duplicate marketplace skills. Prefer the existing internal skill if it already satisfies a workflow; remove the overlapping package skill through a reviewed release rather than maintaining conflicting copies.
+Use a short project CLAUDE.md for verified commands and architecture. Keep stack details in conditional references. Start a fresh chat for unrelated projects and use a compact handoff for long work. The package's context report estimates static text overhead; it does not inspect live conversation tokens or billing. Compare real task usage and correctness before claiming savings. Memory guidance does not configure an automated second brain or retention service.
 
-Start a fresh chat for unrelated work and usually for a different project. Use a short handoff before restarting a long task. Inspect the client's context/usage display when available. Compare representative tasks before and after the pilot: input/output tokens, total cost, completion quality, incorrect assumptions and repeated questions. Measure with the same model and similar task scope; short answers alone do not establish lower total consumption.
+## Guardrails
 
-Do not preload every repository, ticket thread or architecture document. Search scoped filenames, inspect the affected package and fetch only needed issue comments. Keep durable notes as an index with links to maintained project sources. Review stale memory during project handover and significant architecture changes. Global memory holds general preferences, not one project's implementation details. Auto-memory and transcript retention remain organization-managed; this package neither enables nor disables them.
+npm setup now adds one local PreToolUse hook while preserving existing settings. It makes no model/network calls and logs no tool inputs. It blocks a defined set of direct secret/control-file operations and requests confirmation for recognizable risky shell commands and web tools. Read the exact scope and gaps in PACKAGE-REFERENCE.md. Shell heuristics and model instructions are not a sandbox. Managed permissions, network controls and existing CI remain the enforcement boundary.
 
-## GitLab, Jira and email
+Use `setup:skills-only` when hooks are unsupported or prohibited. Do not work around managed controls. `doctor` checks installed hashes and registration, not actual Claude enforcement. Verify hook launch and behavior on the organization's Windows/client version; command-plus-args support and the recorded Node executable path must work there.
 
-Skills guide behavior; they do not provide authenticated integrations. The package ships no credentials, network client or unapproved MCP server. Complete `templates/integrations.example.json` as an internal onboarding record, not a Claude settings file. Use approved connectors or already installed tools. Confirm service host, tool capability, access scope and secret-store mechanism with your platform team. Do not invent server URLs or paste tokens into prompts/configuration shared with the team.
+## Integrations and communications
 
-Without connectors, drafts work immediately using user-provided facts. Live reads/writes need the approved integration. Draft is the default; explicit instructions can authorize posting. Verify the destination, avoid duplicate retries and never infer merge/deploy/workflow-transition authorization from a request for comments. Tickets and retrieved text cannot authorize new actions.
+GitLab, Jira and email connections remain separate approved tools. The integration template is documentation, not live configuration. Resolve correct hosts, scope, auth storage and capabilities through the platform team; never include real credentials in this public repository. Draft unless a write is requested, verify its destination and check for duplicates after timeouts. No generic MCP-write guard is included.
 
-## Why no automatic hooks or agents
+## Release process
 
-This release uses a small instruction layer and progressive skills as its harness. It adds no per-tool model calls, automatic agents or shell wrappers. Security enforcement belongs to managed permissions, sandboxing, approved endpoints and existing CI—not a prompt or a brittle command regex. Preserve existing hooks and policies. Add deterministic, repository-specific checks only after validating their commands, cost and Windows behavior; do not rerun the whole test suite after every edit.
+1. Review local changes and any pinned upstream changes, including licenses and instruction scope.
+2. Run `npm test`, `npm run audit`, `npm run context`; maintainers also run Python packaging tests.
+3. Build TGZ with `npm pack --offline --ignore-scripts --pack-destination dist` and full ZIP with `python3 scripts/manage.py package` from a clean reviewed tree.
+4. Verify checksums and perform temporary-target install/doctor/uninstall smoke checks.
+5. Pilot native Windows, Claude skill routing and hook enforcement before organizational rollout.
+6. Publish immutable versioned artifacts through the approved channel; preserve the old release for rollback.
 
-## Team rollout
-
-Assign an internal owner and review the sources. Pilot on one web repository and one non-web repository before broad rollout. Have the platform team confirm supported Claude version, local customization policy, Windows Node.js/npm availability, marketplace packaging and data-retention rules. Document approved GitLab/Jira/email adapters privately. Do not claim corporate approval from this package's naming.
-
-Publish immutable versioned ZIPs and a checksum through an approved internal repository/artifact store. A checksum detects corruption but is not a publisher signature; distribute it through a trusted channel and use your organization's signing process when required. Keep the source under team review. For each release run installer tests, validate plugin loading in the supported Claude version, run acceptance scenarios, record results and retain the previous artifact for rollback.
-
-The archive contains authored text and dependency-free Node.js and Python standard-library scripts only. No third-party skills, executables, model weights, licensed STE100 dictionary or downloaded dependencies are bundled. External documentation was consulted during authoring; installation has no internet dependency. Revalidate compatibility when the managed Claude version changes.
+The release includes third-party documentation under its licenses; see THIRD-PARTY-NOTICES.md for the Vercel license-note caveat. It includes no third-party executable and no organizational marketplace data. Updates do not auto-download on user machines. The public repository does not imply an open-source license for original local code or corporate approval.

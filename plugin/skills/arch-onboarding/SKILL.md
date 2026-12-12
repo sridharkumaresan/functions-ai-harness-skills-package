@@ -1,0 +1,10 @@
+---
+name: arch-onboarding
+description: Guide a user through harness setup, skill selection, project onboarding or an explanation of available guardrails.
+---
+
+Inspect the user's actual configuration and project instructions without reading secrets. Explain only the next useful steps; do not load the complete package manual by default.
+Global configuration holds shared preferences and reusable skills. Each project keeps its own commands and architecture facts. The standard profile includes all reviewed skills; the lean profile includes only the original five plus this onboarding skill. Choose lean when discovery overhead matters more than specialist availability. Profiles are installed at setup, not switched by the model mid-task.
+Map requests: engineering basics → arch-engineering; React performance → arch-react-performance; component APIs → arch-react-composition; substantial visual design → arch-ui-design; unclear bug → arch-debugging; consequential completion evidence → arch-verification; GitLab/Jira drafts → respective skills; email → arch-writing; handoff → arch-handoff. Do not invoke all of them for every task. If a specialist is absent in lean mode, use existing capabilities instead of attempting installation.
+The optional local PreToolUse hook rejects direct secret-file access and direct edits to protected Git/Claude configuration paths. It requests confirmation for recognized high-impact shell commands and web-fetch tools. This is limited defense in depth, not complete command analysis, a sandbox, or a guarantee of correct work. It does not provide GitLab/Jira/email connections. No model calls or transcript logging run inside the hook.
+Use the package doctor to check installed hashes and hook registration; use the context report for approximate text overhead. Those checks cannot prove that a managed Claude client loaded the hook, nor measure actual model billing. Explain any blocked checks honestly. Never bypass organization-managed settings to install this harness.

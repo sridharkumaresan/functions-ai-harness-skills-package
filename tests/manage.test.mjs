@@ -43,3 +43,50 @@ test('linked skills directory refused', () => fixture(dir => {
   assert.throws(() => manage('install', target, true), /linked/);
   assert.deepEqual(fs.readdirSync(external), []);
 }));
+test('guarded setup preserves other hooks and later unrelated settings edits', () => fixture(dir => {
+  const p = path.join(dir, 'settings.json');
+  const prior = { permissions: { deny: ['Bash(example)'] }, hooks: { PreToolUse: [{ matcher: 'Read', hooks: [{ type: 'command', command: 'existing-hook' }] }] } };
+  fs.writeFileSync(p, JSON.stringify(prior));
+  manage('install', dir, true, { guardrails: true });
+  const current = JSON.parse(fs.readFileSync(p)); assert.equal(current.hooks.PreToolUse.length, 2);
+  assert.deepEqual(current.permissions, prior.permissions);
+  current.theme = 'dark'; fs.writeFileSync(p, JSON.stringify(current));
+  manage('uninstall', dir, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(p)), { ...prior, theme: 'dark' });
+}));
+test('guarded removal restores exact original settings bytes', () => fixture(dir => {
+  const p = path.join(dir, 'settings.json'), original = '{\r\n  "theme": "dark"\r\n}\r\n';
+  fs.writeFileSync(p, original); manage('install', dir, true, { guardrails: true });
+  manage('uninstall', dir, true); assert.equal(fs.readFileSync(p, 'utf8'), original);
+}));
+test('guarded fresh setup removes its settings file on removal', () => fixture(dir => {
+  manage('install', dir, true, { guardrails: true }); manage('uninstall', dir, true);
+  assert.equal(fs.existsSync(path.join(dir, 'settings.json')), false);
+}));
+test('invalid settings and disabled hooks fail before files are written', () => fixture(dir => {
+  for (const text of ['invalid json', '{"disableAllHooks":true}', '{"hooks":[]}']) {
+    fs.writeFileSync(path.join(dir, 'settings.json'), text);
+    assert.throws(() => manage('install', dir, true, { guardrails: true }));
+    assert.equal(fs.existsSync(path.join(dir, 'CLAUDE.md')), false);
+  }
+}));
+test('edited hook registration blocks removal before touching files', () => fixture(dir => {
+  manage('install', dir, true, { guardrails: true });
+  const p = path.join(dir, 'settings.json'), current = JSON.parse(fs.readFileSync(p));
+  current.hooks.PreToolUse[0].hooks[0].timeout = 10; fs.writeFileSync(p, JSON.stringify(current));
+  assert.throws(() => manage('uninstall', dir, true), /registration/);
+  assert.equal(fs.existsSync(path.join(dir, 'CLAUDE.md')), true);
+}));
+test('lean profile excludes vendored specialists and refuses silent profile change', () => fixture(dir => {
+  manage('install', dir, true, { profile: 'lean' });
+  assert.equal(fs.existsSync(path.join(dir, 'skills/arch-react-performance')), false);
+  assert.equal(fs.existsSync(path.join(dir, 'skills/arch-onboarding/SKILL.md')), true);
+  assert.throws(() => manage('install', dir, true), /Profile/);
+  manage('uninstall', dir, true);
+}));
+test('repeated guarded setup does not duplicate hooks', () => fixture(dir => {
+  manage('install', dir, true, { guardrails: true });
+  manage('install', dir, true, { guardrails: true });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'))).hooks.PreToolUse.length, 1);
+  manage('uninstall', dir, true);
+}));
