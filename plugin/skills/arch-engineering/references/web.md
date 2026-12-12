@@ -1,0 +1,6 @@
+Identify package manager, lockfile, framework version and package scripts. Do not assume latest APIs. Preserve JS/TS and module conventions; avoid unrelated strictness changes.
+HTML/CSS/SCSS: semantic elements, keyboard/focus behavior, accessible labels, responsive layout and existing tokens. Check overflow and reduced-motion behavior where relevant.
+React/JSX/TSX: verify state ownership, effect cleanup, stable keys and error/loading states. Next.js: confirm router generation and server/client boundaries; keep credentials server-side and inspect caching semantics for the installed version.
+Angular: follow existing standalone/module, forms and change-detection patterns; preserve observable lifecycle handling. Vue: follow installed major version, Composition/Options conventions and reactive ownership.
+TypeScript: preserve API contracts and narrow unknown values at boundaries. Avoid silencing errors with any or suppression without justification.
+Run relevant existing typecheck, lint, unit/component tests and production build when affected. Use existing browser tests for changed user flows; check accessibility and responsive states. Do not introduce a new test framework just for this harness.

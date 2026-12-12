@@ -1,0 +1,14 @@
+# Generated distributions and runtime caches
+/dist/
+/node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+npm-debug.log*
+# Machine-local credentials and configuration
+.env
+.env.*
+!.env.example
+.npmrc
+/.claude/
+/.architect-harness/

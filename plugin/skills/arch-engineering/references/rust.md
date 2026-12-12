@@ -1,0 +1,3 @@
+Inspect Cargo.toml, workspace members, Cargo.lock and rust-toolchain configuration. Respect the declared minimum Rust version and feature matrix.
+Prefer existing error and ownership patterns. Avoid unnecessary clones or unwrap in recoverable paths. Explain invariants when touching unsafe code. Check cancellation/resource cleanup for changed async work.
+Use installed toolchains. Run cargo fmt --check, targeted cargo test --offline and cargo clippy --offline as relevant to the crate. Offline failures indicate missing cached dependencies; report them rather than switching to downloads. Do not change lockfile or features without task justification.

@@ -1,0 +1,3 @@
+Read package.json, build configuration and lockfile before selecting Node, TypeScript or React versions: SPFx toolchain compatibility is version-specific. Use internal supported compatibility guidance; do not upgrade independently.
+Follow existing web part/extension lifecycle and dispose event handlers. Use approved SPHttpClient/MSGraphClient patterns and least required permissions. Keep tenant identifiers and app credentials out of portable examples. Handle denied consent, empty data and failed requests.
+Use the repository's actual build/package commands and installed tools. Validate generated solution artifacts without uploading or deploying unless requested. Call out validation that needs a tenant or browser context.

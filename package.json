@@ -1,0 +1,18 @@
+{
+  "name": "architect-harness",
+  "version": "1.1.0",
+  "description": "Offline Claude Code skills and user configuration installer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "bin": { "architect-harness": "scripts/manage.mjs" },
+  "files": ["scripts/manage.mjs", "global", "plugin", "templates", "docs", "VERSION", "README.md"],
+  "scripts": {
+    "setup:preview": "node scripts/manage.mjs install",
+    "setup": "node scripts/manage.mjs install --apply",
+    "remove:preview": "node scripts/manage.mjs uninstall",
+    "remove": "node scripts/manage.mjs uninstall --apply",
+    "verify": "node scripts/manage.mjs verify",
+    "test": "node --test tests/manage.test.mjs"
+  }
+}

@@ -1,0 +1,3 @@
+Identify JDK, Maven/Gradle wrapper, modules and framework versions. A wrapper may download a distribution: use the approved cache or registry and do not invoke a network bootstrap without authorization.
+Preserve API/serialization contracts, transaction boundaries and exception conventions. Check authorization at service boundaries; avoid sensitive logging. Review nullability, concurrency and resource ownership where affected.
+Run targeted tests and relevant compiler/static checks with installed approved tooling. Use integration tests for changed persistence or external contracts when available. Do not update JDK or dependencies as incidental cleanup.

@@ -1,0 +1,18 @@
+{
+  "note": "Documentation only; not a Claude settings file. Replace through internal onboarding. Never store credentials here.",
+  "gitlab": {
+    "host": "INTERNAL_HOST",
+    "approved_tool": "INTERNAL_CONNECTOR_OR_CLI"
+  },
+  "jira": {
+    "host": "INTERNAL_HOST",
+    "approved_tool": "INTERNAL_CONNECTOR"
+  },
+  "email": {
+    "approved_tool": "INTERNAL_CONNECTOR"
+  },
+  "marketplace": {
+    "format": "CONFIRM_WITH_PLATFORM_TEAM",
+    "owner": "TEAM_OWNER"
+  }
+}
