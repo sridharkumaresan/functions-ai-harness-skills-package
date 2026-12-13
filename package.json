@@ -1,6 +1,6 @@
 {
   "name": "architect-harness",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Offline Claude Code skills and user configuration installer",
   "private": true,
   "type": "module",

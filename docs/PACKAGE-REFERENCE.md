@@ -1,4 +1,4 @@
-# Architect Harness 2.0.0 — Complete Reference
+# Architect Harness 2.1.0 — Complete Reference
 
 Reviewed 2026-12-12. This is the current implementation reference; [README](../README.md) is the short setup guide. The intended environment is organization-provided Claude Code on Windows, used by architects and developers across repositories. No corporate approval, formal STE100 certification or guaranteed token reduction is implied.
 
@@ -37,6 +37,9 @@ The diagram shows behavior and installation flow, not instruction precedence or 
 | arch-jira | Local | Evidence-based updates, acceptance criteria and authorized comments |
 | arch-writing | Local | Natural emails; optional STE100-inspired technical wording |
 | arch-handoff | Local | Compact continuation notes and project-scoped durable-memory guidance |
+| arch-code-review | Local | Scoped findings with evidence, severity and actionable corrections |
+| arch-quality-gate | Local | Readiness assessment tied to current revision and required checks |
+| arch-gitlab-pipeline | Local | CI configuration review, failure diagnosis and authorized pipeline operations |
 | arch-onboarding | Local | Setup guidance, choosing relevant skills and explaining limitations |
 | arch-react-performance | Adapted Vercel | React/Next bottlenecks; select matching individual performance rules |
 | arch-react-composition | Adapted Vercel | Reusable component APIs, providers, compound components and variants |
@@ -44,7 +47,7 @@ The diagram shows behavior and installation flow, not instruction precedence or 
 | arch-debugging | Adapted Superpowers | Reproduce, trace, test a hypothesis, fix and verify without speculative loops |
 | arch-verification | Adapted Superpowers | Evidence supporting consequential success claims; reuse still-valid checks |
 
-The standard profile installs all eleven skills. Lean installs the six local skills only. The hook script is copied in both profiles; registration is separately controlled by `--guardrails`. The plugin route exposes all eleven skills and registers its bundled hook; it has no lean-profile switch.
+The standard profile installs all fourteen skills. Lean installs the nine local skills only. The hook script is copied in both profiles; registration is separately controlled by `--guardrails`. The plugin route exposes all fourteen skills and registers its bundled hook; it has no lean-profile switch.
 
 Standalone skill names are `/arch-writing`, etc. Plugin names are `/architect-harness:arch-writing`, etc. Use one route to avoid duplicates. Skills may be selected by Claude when relevant; actual model behavior must be evaluated in the managed client.
 
@@ -117,7 +120,7 @@ These commands do not need `npm install`. Use `npm.cmd` if PowerShell blocks its
 |---|---|
 | `npm run setup:preview` | Standard profile, guardrails enabled, dry run |
 | `npm run setup` | Standard profile, guardrails enabled, applies changes |
-| `npm run setup -- --profile lean` | Six local skills plus guardrail registration |
+| `npm run setup -- --profile lean` | Nine local skills plus guardrail registration |
 | `npm run setup:skills-only` | Standard skills without hook registration |
 | `npm run remove:preview` / `npm run remove` | Check then remove managed configuration |
 | `npm run doctor` | Check installed file hashes and exact hook registration |
@@ -131,7 +134,7 @@ The direct command supports `install`, `uninstall`, `doctor`, `context` and `ver
 
 Target resolution: explicit `--target`, then nonempty `CLAUDE_CONFIG_DIR`, then OS user-home `.claude`. For npm scripts pass arguments after `--`, for example `npm run setup -- --target "C:\approved\claude-home"`. Use the same target for removal.
 
-Local TGZ installation registers the executable with `npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-2.0.0.tgz`. Then explicitly run `architect-harness install --guardrails --apply`. Use the external TGZ checksum; its contents do not include the full ZIP's verification manifest. If the global prefix needs elevated rights, use the extracted ZIP route.
+Local TGZ installation registers the executable with `npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-2.1.0.tgz`. Then explicitly run `architect-harness install --guardrails --apply`. Use the external TGZ checksum; its contents do not include the full ZIP's verification manifest. If the global prefix needs elevated rights, use the extracted ZIP route.
 
 ## 8. Installer behavior and recovery
 
@@ -172,11 +175,11 @@ These process rules are model instructions, not deterministic proof. The hook ca
 
 ## 11. Context and token consumption
 
-The global block is short, and each skill exposes a narrow description. Bodies and supporting rules are intended to be read selectively. Standard has eleven skill descriptions; lean has six. The local hook makes zero model calls and emits no context on ordinary actions. It still incurs local process overhead for matched events; block/ask explanations can add small amounts of context.
+The global block is short, and each skill exposes a narrow description. Bodies and supporting rules are intended to be read selectively. Standard has fourteen skill descriptions; lean has nine. The local hook makes zero model calls and emits no context on ordinary actions. It still incurs local process overhead for matched events; block/ask explanations can add small amounts of context.
 
 The release audit enforces source-text budgets: global preferences <=3600 characters, each entrypoint <=2200 characters, and all skill names/descriptions together <=2500 characters. These are deterministic text-size limits, not model-token or billing limits. `context` reports character-count/4 estimates and excludes system prompts, repository instructions, tool schemas, conversation history and reference files read later.
 
-At this release's current content, the global block is approximately 617 tokens and the standard skill names/descriptions approximately 371 by that rough heuristic. Actual tokenizer counts vary. Each body is a separate conditional cost; references can add more. Installing a reference does not itself load all its text into context.
+At this release's current content, the global block is approximately 723 tokens and the standard skill names/descriptions approximately 469 by that rough heuristic. Actual tokenizer counts vary. Each body is a separate conditional cost; references can add more. Installing a reference does not itself load all its text into context.
 
 Instructions favor one relevant skill and at most two initial references, bounded searches, no automatic agents, reuse of checks after the last relevant edit and a change of investigation strategy after repeated unproductive attempts. These are proportional defaults; necessary deeper work takes priority. There is no live spend meter, hard token cutoff, automatic compaction daemon or measured savings claim.
 
@@ -227,3 +230,15 @@ Native Windows execution, actual hook loading/enforcement in Claude, model skill
 - [Third-party notices](../THIRD-PARTY-NOTICES.md)
 - [Provenance manifest](../third-party/manifest.json)
 - [Official Claude documentation consulted](SOURCES.md)
+
+## 16. Internal-only discovery and delivery quality (2.1)
+
+Use installed skills first, then the approved internal marketplace through the organization-provided tool or catalog. No public marketplace search, installation or fallback is permitted by the harness instructions. If internal access is unavailable, report the gap and request its approved identifier. The integration template records these details without credentials. No connector or catalog endpoint is invented or configured automatically.
+
+The five previously bundled public adaptations remain pinned offline content, subject to internal approval. Historical research and source URLs serve provenance only. They do not authorize runtime downloads. Lean omits those five adaptations. New review, gate and pipeline skills are locally authored and included in both profiles.
+
+For review, use `/arch-code-review`: inspect the intended diff, investigate relevant callers and report actionable defects with evidence. For readiness, use `/arch-quality-gate`: identify required project criteria and return a compact check/status/evidence/next-action table. For CI failures, use `/arch-gitlab-pipeline`: identify the pipeline and SHA, inspect bounded errors, trace the cause and validate the smallest correction. Load another skill only when its specific capability is needed.
+
+Gate results are pass, fail, blocked or not run. Missing tools, inaccessible reports, stale pipeline revisions and skipped required checks cannot support a pass. Existing approved CI supplies the actual checks; the harness does not install scanners or impose arbitrary coverage thresholds. A gate result does not authorize merge or deployment. Pipeline run/retry/cancel/manual-job actions need explicit task authorization and duplicate checks after uncertain responses.
+
+These are model instructions, not deterministic enforcement. The local hook does not classify every marketplace endpoint, MCP call or pipeline API request. Enforce internal-only connectivity, protected branches, required jobs and approvals with organization-managed controls. No new live GitLab/Jira connection or CI configuration is created by installing these skills.

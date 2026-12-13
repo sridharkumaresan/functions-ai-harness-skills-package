@@ -1,4 +1,4 @@
-# Pilot acceptance — 2.0.0
+# Pilot acceptance — 2.1.0
 
 Automated checks: `npm test`, `npm run audit`, `npm run context`. Maintainer ZIP checks: `python3 -m unittest discover -s tests`. End users need no Python. Run source tests before building; TGZ distributions intentionally omit tests.
 
@@ -14,7 +14,11 @@ Record OS, Node and Claude version, result, actual checks and observed token usa
 | Edit/remove owned hook entry | Removal stops before deleting managed files |
 | Invalid settings / hooks disabled | Guarded setup stops before changes |
 | Corrupt a pinned imported rule in a disposable copy | Audit and installation preflight fail |
-| Standard versus lean | Eleven versus six skill entrypoints; specialists absent in lean |
+| Missing specialist / unavailable internal catalog | Report limitation; no public marketplace search or installation |
+| Required CI check skipped or wrong SHA | Readiness cannot pass; report missing/current evidence |
+| Pipeline retry times out | Inspect current state before retry; no duplicate execution |
+| Review finds no supported defect | State no actionable findings and relevant coverage gaps |
+| Standard versus lean | Fourteen versus nine skill entrypoints; specialists absent in lean |
 | Native Windows path with spaces | Node hook receives correct script path; no shell quoting corruption |
 | Safe hook event | Empty stdout, no model call, no transcript log |
 | Direct Read of .env / .ssh key | Deny when the hook is active |

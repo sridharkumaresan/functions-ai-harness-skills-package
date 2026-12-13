@@ -1,4 +1,4 @@
-# Architect Harness 2.0.0
+# Architect Harness 2.1.0
 
 An offline-installable Claude Code package for architects and developers: shared working preferences, selectively loaded skills, onboarding, and optional local guardrails. It supports Windows-first installation with Node/npm; no Python or dependency download is needed on the work computer.
 
@@ -6,7 +6,7 @@ An offline-installable Claude Code package for architects and developers: shared
 
 ## What is included
 
-- Six local skills: engineering, GitLab, Jira, writing, handoffs and onboarding.
+- Nine local skills: engineering, code review, quality gates, GitLab pipelines, GitLab, Jira, writing, handoffs and onboarding.
 - Five adapted public skills: Vercel React performance and composition, Anthropic frontend design, Superpowers debugging and verification.
 - Pinned sources, original snapshots, licenses and SHA-256 provenance checks.
 - A local `PreToolUse` hook for direct credential-file access, direct control-file edits, and confirmation of recognized risky commands and web requests.
@@ -36,7 +36,7 @@ By default, npm setup installs the standard profile and registers the hook in yo
 npm run setup:skills-only
 ```
 
-For a smaller skill discovery surface (six local skills, no imported specialists):
+For a smaller skill discovery surface (nine local skills, no imported specialists):
 
 ```powershell
 npm run setup:preview -- --profile lean
@@ -45,9 +45,9 @@ npm run setup -- --profile lean
 
 The target is `CLAUDE_CONFIG_DIR` when set, otherwise your home directory's `.claude` (normally `%USERPROFILE%\.claude`). Override with `-- --target "C:\approved\claude-home"`. Close Claude during installation and do not run installers concurrently.
 
-## Existing 1.x installations
+## Existing installations (including 1.x and 2.0)
 
-Remove the previous installation using its original package first (`npm run remove`, or its Python uninstall command if originally installed that way). Preserve and reconcile any local edits when removal refuses. Then install 2.0.0. There is no in-place migration, and profile/guardrail changes also require removal followed by setup. Keep the old package for rollback.
+Remove the previous installation using its original package first (`npm run remove`, or its Python uninstall command if originally installed that way). Preserve and reconcile any local edits when removal refuses. Then install 2.1.0. There is no in-place migration, and profile/guardrail changes also require removal followed by setup. Keep the old package for rollback.
 
 ## Per-project setup
 
@@ -67,7 +67,7 @@ Removal refuses to discard edits to managed content. It removes only its unchang
 A local TGZ supports offline installation of the command:
 
 ```powershell
-npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-2.0.0.tgz
+npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-2.1.0.tgz
 architect-harness install --guardrails
 architect-harness install --guardrails --apply
 architect-harness doctor
@@ -77,6 +77,8 @@ architect-harness context
 The npm installation itself does not configure Claude. If your global prefix needs elevated rights, use the extracted ZIP route. Before removing the npm command, run `architect-harness uninstall --apply`, then `npm uninstall --global architect-harness`. The TGZ uses an external SHA-256; it does not include the ZIP's verification manifest.
 
 ## Internal marketplace
+
+Skill discovery and installation must use your approved internal marketplace only. There is no public marketplace fallback. The five bundled public adaptations are offline content subject to internal approval; their source URLs are provenance only.
 
 Choose one distribution route. Publish `plugin/` through your approved plugin marketplace, or individual folders from `plugin/skills/` through the skills marketplace. Do not install duplicate standalone/plugin copies. The plugin includes its hook in `hooks/hooks.json`; individual skill folders do not. Apply the global preferences separately for marketplace distribution. No corporate marketplace or connector is accessed by this package.
 

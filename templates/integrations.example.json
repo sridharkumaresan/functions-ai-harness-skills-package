@@ -13,6 +13,9 @@
   },
   "marketplace": {
     "format": "CONFIRM_WITH_PLATFORM_TEAM",
-    "owner": "TEAM_OWNER"
+    "owner": "TEAM_OWNER",
+    "policy": "internal-only; no public search, installation or fallback",
+    "approved_catalog_or_tool": "INTERNAL_CATALOG_OR_TOOL_IDENTIFIER",
+    "unavailable_behavior": "Report limitation; request approved internal access; continue with installed capabilities"
   }
 }

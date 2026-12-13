@@ -80,7 +80,10 @@ test('edited hook registration blocks removal before touching files', () => fixt
 test('lean profile excludes vendored specialists and refuses silent profile change', () => fixture(dir => {
   manage('install', dir, true, { profile: 'lean' });
   assert.equal(fs.existsSync(path.join(dir, 'skills/arch-react-performance')), false);
-  assert.equal(fs.existsSync(path.join(dir, 'skills/arch-onboarding/SKILL.md')), true);
+  for (const name of ['arch-onboarding', 'arch-code-review', 'arch-quality-gate', 'arch-gitlab-pipeline']) {
+    assert.equal(fs.existsSync(path.join(dir, `skills/${name}/SKILL.md`)), true);
+  }
+  assert.equal(fs.readdirSync(path.join(dir, 'skills')).length, 9);
   assert.throws(() => manage('install', dir, true), /Profile/);
   manage('uninstall', dir, true);
 }));

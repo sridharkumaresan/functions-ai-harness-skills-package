@@ -8,3 +8,5 @@ MR draft: explain the problem and resulting behavior, then validation and materi
 Review comment: identify file/line, concrete trigger, consequence and suggested fix. Omit speculative or cosmetic findings unless requested. Distinguish blockers from suggestions.
 Drafting does not authorize posting, pushing or merging. For an explicit write, verify destination and exact intended content; use available approved connector or installed authenticated CLI. Never put tokens in command arguments or logs. If tools are unavailable, return a ready-to-paste draft and say it was not posted.
 Before retrying a timed-out write, read the destination to check whether it succeeded. Stop if the outcome remains ambiguous; do not create duplicate comments.
+
+Use installed skills first; discover/install missing skills only through the approved internal marketplace. No public marketplace search, install or fallback.

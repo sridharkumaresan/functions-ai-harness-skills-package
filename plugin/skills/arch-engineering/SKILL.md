@@ -9,3 +9,5 @@ Inspect the task's manifests and nearby implementation to identify stack and ver
 - Java: [JVM](references/java.md).
 - Rust: [Rust](references/rust.md).
 For architectural decisions, state the constraint, viable options, recommendation and consequence briefly. Do not turn a small fix into a migration. Check working-tree changes before editing. Use installed tooling and repository scripts; do not fetch packages automatically. Validate behavior at the changed boundary, including negative cases when meaningful. Report exact checks and failures; separate pre-existing failures from regressions only with evidence.
+
+Use installed skills first; discover/install missing skills only through the approved internal marketplace. No public marketplace search, install or fallback.

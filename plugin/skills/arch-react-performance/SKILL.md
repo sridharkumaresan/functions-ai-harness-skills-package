@@ -13,3 +13,5 @@ Choose the observed bottleneck and read only one or two matching files under `ru
 - State/effects/renders: `rerender-*` or `rendering-*`.
 - Measured hot JavaScript paths: `js-*`; advanced patterns only when simpler changes are insufficient.
 List matching filenames before reading contents. Do not read all rules or recreate a compiled guide. Measure where possible; report the changed behavior, relevant checks and remaining uncertainty. Do not claim a performance gain from code appearance alone.
+
+Use installed skills first; discover/install missing skills only through the approved internal marketplace. No public marketplace search, install or fallback.

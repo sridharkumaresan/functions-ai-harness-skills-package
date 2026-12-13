@@ -9,3 +9,5 @@ Adapted from Jesse Vincent's MIT-licensed Superpowers systematic-debugging. Orig
 3. State one evidence-backed hypothesis, then make a minimal diagnostic check. Avoid stacking speculative fixes. For cross-service issues inspect only sanitized inputs/status at the relevant boundary.
 4. Fix the demonstrated cause. Reproduce the original case and add a focused regression test when it protects meaningful behavior. Reuse existing test tooling.
 If two successive hypotheses fail without new evidence, summarize what was ruled out and change the investigation strategy. Ask only for a specific missing input when progress depends on it. Do not repeat the same searches or checks. Use arch-verification for a consequential completion claim; never pretend a blocked reproduction succeeded.
+
+Use installed skills first; discover/install missing skills only through the approved internal marketplace. No public marketplace search, install or fallback.

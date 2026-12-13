@@ -33,7 +33,7 @@ function payload(profile = 'standard') {
       const p = path.join(dir, entry.name);
       if (entry.isSymbolicLink()) throw Error('Linked package source: ' + p);
       if (entry.isDirectory()) {
-        if (dir === path.join(root, 'plugin/skills') && profile === 'lean' && !['arch-engineering', 'arch-gitlab', 'arch-jira', 'arch-writing', 'arch-handoff', 'arch-onboarding'].includes(entry.name)) continue;
+        if (dir === path.join(root, 'plugin/skills') && profile === 'lean' && !['arch-engineering', 'arch-gitlab', 'arch-jira', 'arch-writing', 'arch-handoff', 'arch-onboarding', 'arch-code-review', 'arch-quality-gate', 'arch-gitlab-pipeline'].includes(entry.name)) continue;
         walk(p);
       }
       else result.set(path.relative(path.join(root, 'plugin'), p).split(path.sep).join('/'), read(p));

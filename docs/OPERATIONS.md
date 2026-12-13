@@ -1,6 +1,6 @@
-# Operating practices — 2.0.0
+# Operating practices — 2.1.0
 
-Start with the README setup and `/arch-onboarding`. Use standard for access to the five reviewed public skill adaptations, or lean for the six local skills. Keep one distribution route installed; do not duplicate skills and hooks through a plugin and user-level setup.
+Start with the README setup and `/arch-onboarding`. Use standard for access to the five reviewed public skill adaptations, or lean for the nine local skills. Keep one distribution route installed; do not duplicate skills and hooks through a plugin and user-level setup.
 
 ## Context and memory
 
@@ -26,3 +26,5 @@ GitLab, Jira and email connections remain separate approved tools. The integrati
 6. Publish immutable versioned artifacts through the approved channel; preserve the old release for rollback.
 
 The release includes third-party documentation under its licenses; see THIRD-PARTY-NOTICES.md for the Vercel license-note caveat. It includes no third-party executable and no organizational marketplace data. Updates do not auto-download on user machines. The public repository does not imply an open-source license for original local code or corporate approval.
+
+Skill discovery is internal-only. Use installed skills first, then the approved internal catalog; report unavailable access without public fallback. Upstream URLs are provenance only. Use arch-code-review for defects, arch-quality-gate for evidence-based readiness and arch-gitlab-pipeline for CI diagnosis. Actual required checks and merge/deployment restrictions remain enforced by project CI and organization policy.
