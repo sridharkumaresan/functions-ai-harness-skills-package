@@ -1,6 +1,6 @@
 {
   "name": "architect-harness",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "description": "Offline Claude Code skills and user configuration installer",
   "private": true,
   "type": "module",
@@ -34,6 +34,7 @@
     "doctor": "node scripts/manage.mjs doctor",
     "context": "node scripts/manage.mjs context",
     "audit": "node scripts/audit.mjs",
-    "publish:both": "node scripts/publish.mjs"
+    "publish:both": "node scripts/publish.mjs",
+    "compatibility": "node scripts/manage.mjs compatibility"
   }
 }

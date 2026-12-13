@@ -108,3 +108,16 @@ test('standard omits architect routing and agents',()=>fixture(dir=>{
  assert.equal(fs.existsSync(path.join(dir,'skills/arch-workflow')),false);
  manage('uninstall',dir,true);
 }));
+
+test('legacy single-hook ownership record still removes without losing user settings',()=>fixture(dir=>{
+ fs.writeFileSync(path.join(dir,'settings.json'),'{"theme":"dark"}');manage('install',dir,true,{guardrails:true});
+ const p=path.join(dir,'.architect-harness/state.json'), state=JSON.parse(fs.readFileSync(p));
+ state.settings.entry=state.settings.entries[0].entry;delete state.settings.entries;state.version='2.1.0';fs.writeFileSync(p,JSON.stringify(state));
+ manage('uninstall',dir,true);assert.equal(fs.readFileSync(path.join(dir,'settings.json'),'utf8'),'{"theme":"dark"}');
+}));
+test('modified architect validation hook blocks removal before deleting managed files',()=>fixture(dir=>{
+ manage('install',dir,true,{profile:'architect',guardrails:true});
+ const p=path.join(dir,'settings.json'), state=JSON.parse(fs.readFileSync(p));state.hooks.PostToolUse[0].hooks[0].timeout=10;fs.writeFileSync(p,JSON.stringify(state));
+ assert.throws(()=>manage('uninstall',dir,true),/registration/);
+ assert.equal(fs.existsSync(path.join(dir,'agents/arch-reviewer.md')),true);
+}));

@@ -1,10 +1,10 @@
-# Architect Harness 2.1.0 — Complete Reference
+# Architect Harness 3.0.0 — Complete Reference
 
-Reviewed 2026-12-12. This is the current implementation reference; [README](../README.md) is the short setup guide. The intended environment is organization-provided Claude Code on Windows, used by architects and developers across repositories. No corporate approval, formal STE100 certification or guaranteed token reduction is implied.
+Reviewed 2026-12-13. This is the current implementation reference; [README](../README.md) is the short setup guide. The intended environment is organization-provided Claude Code on Windows, used by architects and developers across repositories. No corporate approval, formal STE100 certification or guaranteed token reduction is implied.
 
 ## 1. Architecture and scope
 
-The package combines a small global `CLAUDE.md` block, selectable local skill folders, five public skill adaptations, a local command hook, an installer, provenance validation and operational guidance. It is not a model, independent agent service, authenticated integration layer or automatic second-brain database.
+The package combines a small global `CLAUDE.md` block, selectable local skill folders, five public skill adaptations, local command hooks, an optional agent/index layer, an installer, provenance validation and operational guidance. It is not a model, independent agent service, authenticated integration layer or automatic second-brain database.
 
 ```text
 Organization-managed permissions, endpoint policy and sandbox
@@ -24,7 +24,7 @@ The diagram shows behavior and installation flow, not instruction precedence or 
 - Organization-approved Claude Code installation; the hook requires a client supporting command hooks with `args` (documented in the official reference consulted on the review date).
 - Approved Node.js >=18 and npm. This is a code compatibility declaration; use an organization-supported Node release. Actual development tests ran on Node 24.14.1/npm 11.11.0 on macOS.
 - No npm or pip dependencies for end-user installation, no lifecycle installer scripts, no internet requests from the installer or hook.
-- Python 3.9+ is used only by maintainers to build full ZIPs. The v2 Python helper cannot install or uninstall.
+- Python 3.9+ is used only by maintainers to build full ZIPs. The Python helper cannot install or uninstall.
 - Claude inference and live integrations still require the approved services and connectivity.
 - No administrator rights normally needed for the ZIP route. Global npm prefix permissions vary.
 
@@ -45,9 +45,11 @@ The diagram shows behavior and installation flow, not instruction precedence or 
 | arch-react-composition | Adapted Vercel | Reusable component APIs, providers, compound components and variants |
 | arch-ui-design | Adapted Anthropic | New UI or deliberate redesign; preserve existing design-system constraints |
 | arch-debugging | Adapted Superpowers | Reproduce, trace, test a hypothesis, fix and verify without speculative loops |
+| arch-workflow | Original, architect profile | Proportional routing, coordinator-owned criteria and selective delegation |
+| arch-codebase-intelligence | Original, architect profile | Incremental local symbols, exports and relative dependency navigation |
 | arch-verification | Adapted Superpowers | Evidence supporting consequential success claims; reuse still-valid checks |
 
-The standard profile installs all fourteen skills. Lean installs the nine local skills only. The hook script is copied in both profiles; registration is separately controlled by `--guardrails`. The plugin route exposes all fourteen skills and registers its bundled hook; it has no lean-profile switch.
+Standard installs fourteen skills; lean installs the nine original local skills. Architect adds arch-workflow and arch-codebase-intelligence (sixteen skills total), four tool-scoped agents and a validation hook script. Registration is controlled by --guardrails: lean/standard register PreToolUse; architect also registers PostToolUse and SessionStart(compact). The full plugin exposes all sixteen skills, four agents and three hook events; it has no profile switch.
 
 Standalone skill names are `/arch-writing`, etc. Plugin names are `/architect-harness:arch-writing`, etc. Use one route to avoid duplicates. Skills may be selected by Claude when relevant; actual model behavior must be evaluated in the managed client.
 
@@ -86,14 +88,15 @@ THIRD-PARTY-NOTICES.md
   global/CLAUDE.md
   plugin/
     .claude-plugin/plugin.json
-    hooks/hooks.json / guardrails.mjs
+    hooks/hooks.json / guardrails.mjs / validation.mjs
+    agents/arch-{architect,implementer,tester,reviewer}.md
     skills/arch-*/SKILL.md
       references/ or rules/ (where applicable)
       LICENSE.txt (imported derivatives)
   third-party/manifest.json
     snapshots/<adapted-skill>/SKILL.md
-  scripts/manage.mjs / audit.mjs / manage.py
-  templates/CLAUDE.project.md / integrations.example.json
+  scripts/manage.mjs / audit.mjs / publish.mjs / manage.py
+  templates/CLAUDE.project.md / integrations.example.json / checkpoint.md
   tests/manage.test.mjs / guardrails.test.mjs / test_manage.py
   dist/ (generated, excluded from Git)
 ```
@@ -121,6 +124,8 @@ These commands do not need `npm install`. Use `npm.cmd` if PowerShell blocks its
 | `npm run setup:preview` | Standard profile, guardrails enabled, dry run |
 | `npm run setup` | Standard profile, guardrails enabled, applies changes |
 | `npm run setup -- --profile lean` | Nine local skills plus guardrail registration |
+| `npm run setup -- --profile architect` | Sixteen skills, four agents and all three hook events |
+| `npm run compatibility` | Probe local Git/Claude/Node versions; live feature pilot still required |
 | `npm run setup:skills-only` | Standard skills without hook registration |
 | `npm run remove:preview` / `npm run remove` | Check then remove managed configuration |
 | `npm run doctor` | Check installed file hashes and exact hook registration |
@@ -130,25 +135,25 @@ These commands do not need `npm install`. Use `npm.cmd` if PowerShell blocks its
 | `npm pack --offline --ignore-scripts --pack-destination dist` | Build local TGZ, no registry publication |
 | `python3 scripts/manage.py package` | Maintainer full ZIP build |
 
-The direct command supports `install`, `uninstall`, `doctor`, `context` and `verify`. Direct `install` defaults to dry-run, standard profile and **no hook registration**. Add `--apply`, `--guardrails`, `--profile lean` as appropriate. npm setup scripts deliberately include `--guardrails`.
+The direct command supports `install`, `uninstall`, `doctor`, `context`, `compatibility` and `verify`. Direct `install` defaults to dry-run, standard profile and **no hook registration**. Add `--apply`, `--guardrails`, `--profile lean` as appropriate. npm setup scripts deliberately include `--guardrails`.
 
 Target resolution: explicit `--target`, then nonempty `CLAUDE_CONFIG_DIR`, then OS user-home `.claude`. For npm scripts pass arguments after `--`, for example `npm run setup -- --target "C:\approved\claude-home"`. Use the same target for removal.
 
-Local TGZ installation registers the executable with `npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-2.1.0.tgz`. Then explicitly run `architect-harness install --guardrails --apply`. Use the external TGZ checksum; its contents do not include the full ZIP's verification manifest. If the global prefix needs elevated rights, use the extracted ZIP route.
+Local TGZ installation registers the executable with `npm install --global --offline --ignore-scripts --no-audit --no-fund .\architect-harness-3.0.0.tgz`. Then explicitly run `architect-harness install --guardrails --apply`. Use the external TGZ checksum; its contents do not include the full ZIP's verification manifest. If the global prefix needs elevated rights, use the extracted ZIP route.
 
 ## 8. Installer behavior and recovery
 
 Every install/preview first runs the package's offline provenance/budget audit. Then it checks destinations and existing ownership, refuses linked destinations and collisions with managed skill files, and rejects an untracked global marker block. A same-version reinstall verifies recorded hashes and requires the same profile/guardrail selection. Different versions or profile choices require removal first.
 
-Existing global `CLAUDE.md` bytes are backed up and preserved, with the marked package block appended. Writes use temporary files and rename. The state record includes the version, profile, file hashes, original-file presence and, for guarded installs, the owned hook entry plus original settings bytes. Backups are local configuration data and must not be committed or shared.
+Existing global `CLAUDE.md` bytes are backed up and preserved, with the marked package block appended. Writes use temporary files and rename. The state record includes the version, profile, file hashes, original-file presence and, for guarded installs, owned event/entry pairs plus original settings bytes (legacy single-entry records remain readable). Backups are local configuration data and must not be committed or shared.
 
-Guarded setup parses existing settings, preserves unrelated fields and hook groups, and appends one group. It refuses malformed settings or `disableAllHooks: true` in user settings rather than overriding the user's controls. It cannot inspect every managed policy; a successful registration does not prove hook activation. Standalone hook configuration records the local Node executable path and passes the script path as an argument, so spaces need no shell quoting. Moving/removing that Node executable requires reinstalling the registration.
+Guarded setup parses existing settings, preserves unrelated fields and hook groups, and appends exact-owned groups for the selected profile. It refuses malformed settings or `disableAllHooks: true` in user settings rather than overriding the user's controls. It cannot inspect every managed policy; a successful registration does not prove hook activation. Standalone hook configuration records the local Node executable path and passes the script path as an argument, so spaces need no shell quoting. Moving/removing that Node executable requires reinstalling the registration.
 
-Removal preflights managed hashes and backups. It restores the original global file or removes the new one; removes owned skill files; removes only its exact hook entry; and preserves unrelated settings changes. If remaining settings match the original object, it restores the original bytes. Edited/missing managed files or a modified/missing hook registration stop removal before changes. Empty directories and backups can remain.
+Removal preflights managed hashes and backups. It restores the original global file or removes the new one; removes owned skill files; removes only its exact hook entries; and preserves unrelated settings changes. If remaining settings match the original object, it restores the original bytes. Edited/missing managed files or a modified/missing hook registration stop removal before changes. Empty directories and backups can remain.
 
 There is no inter-process lock, tamper-proof state, crash-recovery journal or full rollback for a mid-removal filesystem failure. Installation attempts rollback on caught errors; power loss and failures during rollback may require restoring backups. Close Claude and avoid concurrent installers. Symbolic-link checks are not protection against a hostile process racing filesystem changes.
 
-For a 1.x upgrade, use the original 1.x release to remove its installation, then install v2. Do not use the removed Python installer interface from v2. Preserve personal edits before reconciliation. Keep the old artifact for rollback.
+For any older release, remove it using its original installer before installing 3.0. Node remains the installer; Python is maintainer packaging only. Preserve personal edits before reconciliation. Keep the old artifact for rollback.
 
 ## 9. Guardrails: enforced behavior versus guidance
 
@@ -175,11 +180,11 @@ These process rules are model instructions, not deterministic proof. The hook ca
 
 ## 11. Context and token consumption
 
-The global block is short, and each skill exposes a narrow description. Bodies and supporting rules are intended to be read selectively. Standard has fourteen skill descriptions; lean has nine. The local hook makes zero model calls and emits no context on ordinary actions. It still incurs local process overhead for matched events; block/ask explanations can add small amounts of context.
+The global block is short, and each skill exposes a narrow description. Bodies and supporting rules are intended to be read selectively. Standard has fourteen skill descriptions; lean has nine; architect has sixteen plus four agent descriptions. The local hook makes zero model calls and emits no context on ordinary actions. It still incurs local process overhead for matched events; block/ask explanations can add small amounts of context.
 
 The release audit enforces source-text budgets: global preferences <=3600 characters, each entrypoint <=2200 characters, and all skill names/descriptions together <=2500 characters. These are deterministic text-size limits, not model-token or billing limits. `context` reports character-count/4 estimates and excludes system prompts, repository instructions, tool schemas, conversation history and reference files read later.
 
-At this release's current content, the global block is approximately 723 tokens and the standard skill names/descriptions approximately 469 by that rough heuristic. Actual tokenizer counts vary. Each body is a separate conditional cost; references can add more. Installing a reference does not itself load all its text into context.
+At this release's current content, the global block is approximately 627 tokens and the standard skill names/descriptions approximately 469 by that rough heuristic. Actual tokenizer counts vary. Each body is a separate conditional cost; references can add more. Installing a reference does not itself load all its text into context.
 
 Instructions favor one relevant skill and at most two initial references, bounded searches, no automatic agents, reuse of checks after the last relevant edit and a change of investigation strategy after repeated unproductive attempts. These are proportional defaults; necessary deeper work takes priority. There is no live spend meter, hard token cutoff, automatic compaction daemon or measured savings claim.
 
@@ -187,7 +192,7 @@ Measure total input/output usage, cost, correctness, unnecessary reads and compl
 
 ## 12. Memory and integrations
 
-The package guides project-scoped memory and handoffs, but does not enable auto-memory, set transcript retention, create a knowledge database or synchronize facts across projects. Keep durable decisions and source pointers in the correct project. Avoid secrets, customer data and copied transcripts; revalidate stale facts.
+The package guides project-scoped memory and handoffs, but does not enable auto-memory, set transcript retention or synchronize facts across projects. The optional repository index is a disposable metadata cache, separate from durable memory. Keep durable decisions and source pointers in the correct project. Avoid secrets, customer data and copied transcripts; revalidate stale facts.
 
 GitLab/Jira/email skills do not authenticate to services. `templates/integrations.example.json` is a human onboarding record, not executable Claude settings. Your platform team supplies approved hosts, tools, scopes and credential storage. A draft is immediately useful without a connector; live reads/writes require one. On an uncertain write result, check the destination before retrying. No generic MCP write filter is advertised by the hook.
 
@@ -197,7 +202,7 @@ STE100-inspired writing is an original plain-language aid. The approved standard
 
 Publish source or immutable artifacts through the approved channel. Your repository is public by your choice; no visibility change is made by this release. Do not commit actual user settings, credentials, project memory or organization-private integration configuration.
 
-Use either the standalone setup, individual skills, or the full plugin. The full plugin includes hooks; individual skill uploads do not. Neither marketplace route automatically appends the global preferences. The organization supplies marketplace packaging metadata and approval decisions.
+Use either the standalone setup, individual skills, or the full plugin. The full plugin includes hooks and agents; individual skill uploads do not. Neither marketplace route automatically appends the global preferences. The organization supplies marketplace packaging metadata and approval decisions.
 
 Update all three version fields together. Manually review upstream changes and license terms; never auto-update pins at session start. Run tests, audit and packaging smoke checks. Compare a trusted external hash or use the organization's signing process; bundled hashes alone do not authenticate a publisher. No registry publish action is included.
 
@@ -235,10 +240,30 @@ Native Windows execution, actual hook loading/enforcement in Claude, model skill
 
 Use installed skills first, then the approved internal marketplace through the organization-provided tool or catalog. No public marketplace search, installation or fallback is permitted by the harness instructions. If internal access is unavailable, report the gap and request its approved identifier. The integration template records these details without credentials. No connector or catalog endpoint is invented or configured automatically.
 
-The five previously bundled public adaptations remain pinned offline content, subject to internal approval. Historical research and source URLs serve provenance only. They do not authorize runtime downloads. Lean omits those five adaptations. New review, gate and pipeline skills are locally authored and included in both profiles.
+The five previously bundled public adaptations remain pinned offline content, subject to internal approval. Historical research and source URLs serve provenance only. They do not authorize runtime downloads. Lean omits those five adaptations. New review, gate and pipeline skills are locally authored and included in all profiles.
 
 For review, use `/arch-code-review`: inspect the intended diff, investigate relevant callers and report actionable defects with evidence. For readiness, use `/arch-quality-gate`: identify required project criteria and return a compact check/status/evidence/next-action table. For CI failures, use `/arch-gitlab-pipeline`: identify the pipeline and SHA, inspect bounded errors, trace the cause and validate the smallest correction. Load another skill only when its specific capability is needed.
 
 Gate results are pass, fail, blocked or not run. Missing tools, inaccessible reports, stale pipeline revisions and skipped required checks cannot support a pass. Existing approved CI supplies the actual checks; the harness does not install scanners or impose arbitrary coverage thresholds. A gate result does not authorize merge or deployment. Pipeline run/retry/cancel/manual-job actions need explicit task authorization and duplicate checks after uncertain responses.
 
 These are model instructions, not deterministic enforcement. The local hook does not classify every marketplace endpoint, MCP call or pipeline API request. Enforce internal-only connectivity, protected branches, required jobs and approvals with organization-managed controls. No new live GitLab/Jira connection or CI configuration is created by installing these skills.
+
+## 17. Architect workflow and original adaptations
+
+See [V3-RESEARCH.md](V3-RESEARCH.md) for actual pinned upstream implementations, licenses/dependencies and Lydia Hallie attribution. No Ponytail, Caveman, Impeccable, Find Skills or Graphify executables are bundled. `third-party/concepts.json` records remote research hashes; the original 91 vendored-file hashes remain unchanged and are checked offline. Concept hashes are not local-file integrity claims.
+
+Fast means direct execution for a small reversible task. Standard means focused implementation and validation. Architect means the main conversation coordinates only the specialist roles needed by complexity/risk. Selecting a profile installs capabilities; it does not authorize delegation or invoke all roles. Reviewer and architect agents have Read/Glob/Grep only. The implementer may edit and run authorized commands; the tester may run authorized checks. No role has an Agent tool, MCP wildcard, permission bypass or implicit external publication authority. Independent reviewers receive requirements, diff and constraints; the coordinator validates findings before accepting fixes.
+
+Acceptance criteria specify IDs, observable outcomes/thresholds, verification method and evidence owner. Completion links each claim to evidence for the current revision; skipped or inaccessible required checks remain blocked. Use templates/checkpoint.md at phase boundaries or before compaction; store only approved project-local notes. Resume verifies revision and freshness. No transcript content is captured automatically.
+
+## 18. Validation and repository intelligence
+
+The architect/plugin PostToolUse hook parses an edited strict JSON file only if it is within the project, <=1 MiB, not a symlink, hidden/control path or known generated directory, and not a protected credential path. It skips tsconfig/jsconfig JSONC conventions. Invalid JSON produces a concise warning without source excerpts. Success stays silent. Errors are advisory and cannot undo an edit. The hook does not execute scripts, format files, validate schemas or assert test success. SessionStart after compact emits one bounded revalidation reminder, without reading saved conversations.
+
+The optional intelligence script is inside the arch-codebase-intelligence skill. [Usage and limitations](../plugin/skills/arch-codebase-intelligence/references/usage.md) cover index/status/query, ignore requirements, security boundaries, limits and optional TypeScript AST extraction. The default uses only Node/Git and tracked allowlisted source. Indexing is explicit, not automatic; source hashes detect dirty changes and cached metadata is reparsed only when changed. Stale queries refuse to answer. Relative dependency traversal is approximate; aliases, computed imports and full language binding are unsupported. Query output is bounded below 16 KiB and reports truncation. Metadata is confidential project data even without snippets.
+
+## 19. Measurement, validation and release status
+
+Global instructions decreased from 2891 to 2505 characters (386 fewer, about 13%). This is source-text reduction, not measured model-token savings. The character/4 estimate is ~627 for global text, ~469 for standard skill discovery, ~534 for architect skill discovery and ~81 extra for architect agent names/descriptions. References, actual model context and tool output cost extra. Existing 3600/2200/2500 character budgets remain, with a 600-character agent-description budget added.
+
+See [implementation record](IMPLEMENTATION-3.md) for milestone and validation evidence and [compatibility](COMPATIBILITY.md) for actual runtime limits. This feature branch does not update stable main, create release tags or upload release assets. Native Windows, actual TypeScript installations and managed Claude behavior need pilot validation before production rollout. No verified Claude version is invented when the client is unavailable.

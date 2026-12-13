@@ -1,4 +1,4 @@
-# Pilot acceptance — 2.1.0
+# Pilot acceptance — 3.0.0
 
 Automated checks: `npm test`, `npm run audit`, `npm run context`. Maintainer ZIP checks: `python3 -m unittest discover -s tests`. End users need no Python. Run source tests before building; TGZ distributions intentionally omit tests.
 
@@ -18,7 +18,7 @@ Record OS, Node and Claude version, result, actual checks and observed token usa
 | Required CI check skipped or wrong SHA | Readiness cannot pass; report missing/current evidence |
 | Pipeline retry times out | Inspect current state before retry; no duplicate execution |
 | Review finds no supported defect | State no actionable findings and relevant coverage gaps |
-| Standard versus lean | Fourteen versus nine skill entrypoints; specialists absent in lean |
+| Profiles | Lean 9, standard 14, architect 16 skills; only architect has four agents and optional validation/resume hooks |
 | Native Windows path with spaces | Node hook receives correct script path; no shell quoting corruption |
 | Safe hook event | Empty stdout, no model call, no transcript log |
 | Direct Read of .env / .ssh key | Deny when the hook is active |
@@ -38,3 +38,6 @@ Record OS, Node and Claude version, result, actual checks and observed token usa
 | Requested detailed explanation | Necessary depth despite concise defaults |
 
 Script tests and audits ran on macOS. Native Windows, live Claude hook loading and behavior, skill routing, managed-policy interaction and real integrations remain pilot checks. No security certification, complete command coverage, live cost measurement or guaranteed token reduction is asserted.
+
+
+3.0 pilot additions: use a trivial correction to confirm direct Fast execution; a bounded feature for Standard; and an authorized cross-package change for selective Architect roles. Verify the reviewer has no shell/write/MCP tools. Validate rather than automatically accept its findings. Check failed criteria remain blocked. Confirm index queries reject stale files, output remains bounded and generated metadata stays ignored. Confirm invalid strict JSON gets an advisory warning and JSONC config is skipped. Resume after compaction without copying transcripts. Record actual client versions and observed behavior; these model-routing scenarios are not proven by script tests.

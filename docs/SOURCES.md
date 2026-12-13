@@ -12,3 +12,5 @@ The package uses a minimal plugin manifest and skill frontmatter (name and descr
 For 2.0.0, also consulted the official hooks reference (including PreToolUse decisions, command/args execution and plugin hooks): https://code.claude.com/docs/en/hooks
 
 Public skill selection, directory-reported popularity signals, exact upstream repositories and excluded candidates are documented in PUBLIC-SKILLS-RESEARCH.md. Pinned upstream commits and hashes are in ../third-party/manifest.json. Third-party license terms are included with the derivative skills.
+
+For 3.0, consulted official custom-subagent and hook contracts on 2026-12-13. See COMPATIBILITY.md for version-discovery versus actual-client validation and V3-RESEARCH.md for concept-source attribution.

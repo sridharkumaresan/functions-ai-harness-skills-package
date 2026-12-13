@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Maintainer-only offline ZIP builder/verifier. Install v2 with Node/npm."""
+"""Maintainer-only offline ZIP builder/verifier. Install with Node/npm."""
 import argparse
 import hashlib
 import json

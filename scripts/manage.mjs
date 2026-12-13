@@ -210,7 +210,12 @@ function main() {
     for (const command of ['git', 'claude']) {
       const result = spawnSync(command, ['--version'], { encoding: 'utf8', timeout: 5000, maxBuffer: 16384, windowsHide: true });
       if (result.status === 0) console.log(`${command}: ${result.stdout.trim().slice(0, 200)}`);
-      else { console.log(`${command}: unavailable; compatibility check BLOCKED`); process.exitCode = 2; }
+      else {
+        const reason = process.platform === 'win32' && command === 'claude'
+          ? 'native executable probe failed; npm .cmd shims are not executed by this probe. Run claude --version manually in your approved terminal'
+          : 'unavailable or version probe failed';
+        console.log(`${command}: ${reason}; compatibility check BLOCKED`); process.exitCode = 2;
+      }
     }
     console.log(`Node: ${process.version}. Version discovery only. Pilot skills, agents, command-plus-args hooks and managed-policy precedence on the actual client; no live version is certified by this package.`);
   } else if (action === 'doctor') {

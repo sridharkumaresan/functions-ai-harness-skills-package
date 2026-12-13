@@ -1,6 +1,6 @@
 # Compatibility and pilot record
 
-Run `npm run compatibility` from the source/extracted package, or `architect-harness compatibility` from an installed npm command. It probes installed Git and Claude version commands without downloading anything, prints Node's version, and exits 2 when a required executable is unavailable. A successful probe is version discovery, not feature certification. It never changes managed settings.
+Run `npm run compatibility` from the source/extracted package, or `architect-harness compatibility` from an installed npm command. It probes installed Git and Claude version commands without downloading anything, prints Node's version, and exits 2 when a required executable is unavailable. On Windows the probe executes native binaries only; an npm-installed claude.cmd shim needs manual `claude --version` in the approved terminal. A failed native probe explicitly reports that limitation and stays blocked until manual verification. A successful probe is version discovery, not feature certification. It never changes managed settings.
 
 | Surface | Contract | Evidence / limitation |
 |---|---|---|

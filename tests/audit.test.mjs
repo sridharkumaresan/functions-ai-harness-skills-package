@@ -21,3 +21,12 @@ test('tampered upstream rule fails audit and blocks installation without writing
     assert.equal(fs.existsSync(target), false);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('audit rejects adding execution tools to the independent reviewer',()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'reviewer-audit-'));
+ try {
+ for(const name of ['plugin','third-party','global','scripts','package.json','VERSION']) fs.cpSync(path.join(root,name),path.join(dir,name),{recursive:true});
+ const p=path.join(dir,'plugin/agents/arch-reviewer.md');fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('tools: Read, Glob, Grep','tools: Read, Glob, Grep, Bash'));
+ const result=spawnSync(process.execPath,[path.join(dir,'scripts/audit.mjs')],{encoding:'utf8'});assert.notEqual(result.status,0);assert.match(result.stderr,/Read-only role/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

@@ -19,3 +19,7 @@ The Superpowers MIT license is retained verbatim in both derivative skills. Thei
 Local changes: narrow activation descriptions; selective Vercel rule loading; React-version and existing design-system safeguards; no automatic dependency installation or internet fetching; removal of mandatory companion-skill dependencies; reuse of still-valid verification evidence rather than repeated checks on each message. No third-party scripts are executed during installation.
 
 Original local harness code and instructions have not been assigned an open-source license. The third-party permissions above apply to the identified upstream portions, not automatically to the whole repository.
+
+## 3.0 concept research
+
+Ponytail, Caveman, Impeccable, Find Skills and Graphify were inspected for general concepts only. No new upstream bytes or executables from those projects are redistributed. See docs/V3-RESEARCH.md and third-party/concepts.json for pinned sources, observed licenses, inspected-file hashes and original adaptation boundaries. Existing derivative notices and hashes above remain unchanged.

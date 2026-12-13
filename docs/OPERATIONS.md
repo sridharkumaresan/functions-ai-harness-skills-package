@@ -1,4 +1,4 @@
-# Operating practices — 2.1.0
+# Operating practices — 3.0.0
 
 Start with the README setup and `/arch-onboarding`. Use standard for access to the five reviewed public skill adaptations, or lean for the nine local skills. Keep one distribution route installed; do not duplicate skills and hooks through a plugin and user-level setup.
 
@@ -42,10 +42,17 @@ On another workspace, add the secondary remote only if absent with `git remote a
 
 Publish approved commits with `git push origin main`, then `git push gitlab main`. Alternatively, from the source checkout run `npm run publish:both`. This dependency-free Node/Git command requires a clean `main`, fetches both remotes, checks fast-forward ancestry and push access, then publishes and verifies the same captured commit. It reports each remote separately and exits nonzero on failure. If primary publication fails, secondary publication is skipped. The command does not run tests or imply approval; perform the release checks above first.
 
-Tags are explicit: `npm run publish:both -- v2.1.0` publishes an already-created release tag alongside main. Only tags pointing to commits contained in main are accepted, and conflicting remote tags stop preflight. No tags are created automatically. Manual equivalent: `git push origin tag v2.1.0`, then `git push gitlab tag v2.1.0`. Do not use `--mirror`, force-push or bulk tag deletion. Feature branches are not automatically copied.
+Tags are explicit: `npm run publish:both -- v3.0.0` publishes an already-created release tag alongside main. Only tags pointing to commits contained in main are accepted, and conflicting remote tags stop preflight. No tags are created automatically. Manual equivalent: `git push origin tag v3.0.0`, then `git push gitlab tag v3.0.0`. Do not use `--mirror`, force-push or bulk tag deletion. Feature branches are not automatically copied.
 
 For verification, run `git fetch origin` and `git fetch gitlab`, then `git rev-parse main origin/main gitlab/main`; all three should match the intended release commit. Use `git ls-remote origin refs/heads/main` and `git ls-remote gitlab refs/heads/main` for direct server confirmation. Compare selected tag refs in the same way. Investigate divergence with `git log --left-right --oneline origin/main...gitlab/main`; reconcile through review before retrying.
 
 Pushes across servers are not transactional. If GitHub succeeds and GitLab fails, keep the successful primary commit, resolve GitLab access/history, verify the intended SHA and retry `git push gitlab main` (and the explicit tags), or rerun the helper. Never reset or delete the successful publication to hide partial failure. A timeout may occur after acceptance: read server refs before retrying. Per-remote atomic pushes keep that remote's selected branch/tag updates together.
 
 For HTTPS authentication, use an approved OS credential manager (Git Credential Manager on Windows or Keychain on macOS). Authenticate each host separately. If access is denied, run `git push --dry-run gitlab main` interactively in your terminal and complete the credential-manager sign-in; if a token is required, use a minimally scoped token with repository write access through the secure prompt. Never put tokens in URLs, files, shell arguments or chat. Check repository membership, token expiry, SSO requirements and protected-branch permissions. Public read access alone does not prove write access. The helper disables terminal prompts and reports authentication failures; it does not change credential settings or visibility.
+
+
+## Architect adoption
+
+The optional architect profile adds scoped agents, workflow routing, local indexing and advisory validation/resume hooks. Use `npm run setup -- --profile architect` only after removal of an older installation. No agents or index run at setup. Pilot the actual managed Windows/Claude version using COMPATIBILITY.md; `npm run compatibility` reports missing executables honestly. Keep lean/standard for ordinary work. Explicitly invoke repository indexing only when it answers a cross-file question better than targeted search.
+
+Development of 3.0 is on feature/architect-harness-3. The main-only publishing helper intentionally refuses feature branches. Publish this review branch explicitly to both remotes; do not merge, create production tags or replace stable main until separately approved. Corporate distribution approval remains required.
