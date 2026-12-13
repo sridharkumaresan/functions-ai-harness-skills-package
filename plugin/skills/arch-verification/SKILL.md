@@ -8,4 +8,6 @@ Identify the evidence that actually supports the claim: relevant test outcome, b
 Reuse evidence already obtained after the last relevant change in this session. Rerun only after relevant edits, new failures, environmental changes or an explicit request. Do not load every log or run a whole suite for a text-only edit.
 Distinguish passed, failed, not run and externally blocked checks. State material gaps before committing or publishing. This instruction does not authorize a commit, push, merge, deployment or external post. Report completion briefly with the evidence and remaining limitation; never infer runtime success from the existence of code.
 
+Map each completion claim to an acceptance criterion and evidence for its revision. A review finding is a hypothesis until its trigger and consequence are validated. Do not equate an automated hook passing with behavioral or deployment success.
+
 Use installed skills first; discover/install missing skills only through the approved internal marketplace. No public marketplace search, install or fallback.

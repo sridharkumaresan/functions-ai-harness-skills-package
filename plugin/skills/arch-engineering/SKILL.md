@@ -10,4 +10,6 @@ Inspect the task's manifests and nearby implementation to identify stack and ver
 - Rust: [Rust](references/rust.md).
 For architectural decisions, state the constraint, viable options, recommendation and consequence briefly. Do not turn a small fix into a migration. Check working-tree changes before editing. Use installed tooling and repository scripts; do not fetch packages automatically. Validate behavior at the changed boundary, including negative cases when meaningful. Report exact checks and failures; separate pre-existing failures from regressions only with evidence.
 
+Before adding code, check whether an existing helper, platform primitive or configuration already meets the requirement. Introduce an abstraction only for demonstrated duplication or a current boundary. State non-goals for broad tasks; keep diffs focused and preserve required security/tests rather than minimizing line count at their expense.
+
 Use installed skills first; discover/install missing skills only through the approved internal marketplace. No public marketplace search, install or fallback.
