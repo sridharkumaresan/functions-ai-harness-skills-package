@@ -20,3 +20,7 @@ Shortened global guidance, minimal sufficient engineering, concise professional 
 - Hooks never execute project-supplied commands, fetch dependencies or claim a test suite passed.
 - Archive installation/doctor/removal and provenance audits pass offline.
 - Windows/live Claude/managed policy checks are recorded as unverified when unavailable, never inferred from macOS unit tests.
+
+## 2.3 — Orchestration and verification
+
+Added an optional architect profile with four tool-scoped agents, Fast/Standard/Architect routing, and optional PostToolUse static JSON validation plus SessionStart(compact) revalidation guidance. The existing PreToolUse controls remain unchanged. Hook registration/removal now owns exact event/entry pairs, preserves unrelated entries and reads legacy records. No Stop hook can create completion loops; no project commands run in hooks. Skill tests and profile preservation tests pass on macOS.

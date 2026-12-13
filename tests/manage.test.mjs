@@ -93,3 +93,18 @@ test('repeated guarded setup does not duplicate hooks', () => fixture(dir => {
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'))).hooks.PreToolUse.length, 1);
   manage('uninstall', dir, true);
 }));
+
+test('architect installs scoped agents and preserves unrelated validation hooks on removal', () => fixture(dir => {
+ const p=path.join(dir,'settings.json');const original={hooks:{PostToolUse:[{matcher:'Read',hooks:[]}],SessionStart:[]}};
+ fs.writeFileSync(p,JSON.stringify(original));manage('install',dir,true,{profile:'architect',guardrails:true});
+ assert.equal(fs.readdirSync(path.join(dir,'agents')).length,4);
+ assert.equal(fs.existsSync(path.join(dir,'skills/arch-workflow/SKILL.md')),true);
+ assert.equal(JSON.parse(fs.readFileSync(p)).hooks.PostToolUse.length,2);
+ manage('uninstall',dir,true);assert.deepEqual(JSON.parse(fs.readFileSync(p)),original);
+ assert.deepEqual(fs.readdirSync(path.join(dir,'agents')),[]);
+}));
+test('standard omits architect routing and agents',()=>fixture(dir=>{
+ manage('install',dir,true);assert.equal(fs.existsSync(path.join(dir,'agents')),false);
+ assert.equal(fs.existsSync(path.join(dir,'skills/arch-workflow')),false);
+ manage('uninstall',dir,true);
+}));
