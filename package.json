@@ -20,7 +20,8 @@
     "README.md",
     "third-party",
     "THIRD-PARTY-NOTICES.md",
-    "scripts/audit.mjs"
+    "scripts/audit.mjs",
+    "scripts/publish.mjs"
   ],
   "scripts": {
     "setup:preview": "node scripts/manage.mjs install --guardrails",
@@ -32,6 +33,7 @@
     "setup:skills-only": "node scripts/manage.mjs install --apply",
     "doctor": "node scripts/manage.mjs doctor",
     "context": "node scripts/manage.mjs context",
-    "audit": "node scripts/audit.mjs"
+    "audit": "node scripts/audit.mjs",
+    "publish:both": "node scripts/publish.mjs"
   }
 }

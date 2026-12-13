@@ -28,3 +28,24 @@ GitLab, Jira and email connections remain separate approved tools. The integrati
 The release includes third-party documentation under its licenses; see THIRD-PARTY-NOTICES.md for the Vercel license-note caveat. It includes no third-party executable and no organizational marketplace data. Updates do not auto-download on user machines. The public repository does not imply an open-source license for original local code or corporate approval.
 
 Skill discovery is internal-only. Use installed skills first, then the approved internal catalog; report unavailable access without public fallback. Upstream URLs are provenance only. Use arch-code-review for defects, arch-quality-gate for evidence-based readiness and arch-gitlab-pipeline for CI diagnosis. Actual required checks and merge/deployment restrictions remain enforced by project CI and organization policy.
+
+## Dual-remote publishing
+
+Maintain one local workspace. GitHub `origin` is primary; GitLab `gitlab` is secondary distribution. Develop on feature branches, review and test changes, then merge into stable `main`. Repository synchronization does not upload ZIP/TGZ release assets; keep the existing packaging and approved artifact-distribution process. Corporate downloads remain subject to organizational approval.
+
+Check `git remote -v`. Expected URLs:
+
+- `origin`: `https://github.com/sridharkumaresan/functions-ai-harness-skills-package.git`
+- `gitlab`: `https://gitlab.com/sridharkumaresan/functions-ai-harness-skills-package.git`
+
+On another workspace, add the secondary remote only if absent with `git remote add gitlab https://gitlab.com/sridharkumaresan/functions-ai-harness-skills-package.git`. Validate an existing remote instead of replacing it. Keep `main` tracking `origin/main`.
+
+Publish approved commits with `git push origin main`, then `git push gitlab main`. Alternatively, from the source checkout run `npm run publish:both`. This dependency-free Node/Git command requires a clean `main`, fetches both remotes, checks fast-forward ancestry and push access, then publishes and verifies the same captured commit. It reports each remote separately and exits nonzero on failure. If primary publication fails, secondary publication is skipped. The command does not run tests or imply approval; perform the release checks above first.
+
+Tags are explicit: `npm run publish:both -- v2.1.0` publishes an already-created release tag alongside main. Only tags pointing to commits contained in main are accepted, and conflicting remote tags stop preflight. No tags are created automatically. Manual equivalent: `git push origin tag v2.1.0`, then `git push gitlab tag v2.1.0`. Do not use `--mirror`, force-push or bulk tag deletion. Feature branches are not automatically copied.
+
+For verification, run `git fetch origin` and `git fetch gitlab`, then `git rev-parse main origin/main gitlab/main`; all three should match the intended release commit. Use `git ls-remote origin refs/heads/main` and `git ls-remote gitlab refs/heads/main` for direct server confirmation. Compare selected tag refs in the same way. Investigate divergence with `git log --left-right --oneline origin/main...gitlab/main`; reconcile through review before retrying.
+
+Pushes across servers are not transactional. If GitHub succeeds and GitLab fails, keep the successful primary commit, resolve GitLab access/history, verify the intended SHA and retry `git push gitlab main` (and the explicit tags), or rerun the helper. Never reset or delete the successful publication to hide partial failure. A timeout may occur after acceptance: read server refs before retrying. Per-remote atomic pushes keep that remote's selected branch/tag updates together.
+
+For HTTPS authentication, use an approved OS credential manager (Git Credential Manager on Windows or Keychain on macOS). Authenticate each host separately. If access is denied, run `git push --dry-run gitlab main` interactively in your terminal and complete the credential-manager sign-in; if a token is required, use a minimally scoped token with repository write access through the secure prompt. Never put tokens in URLs, files, shell arguments or chat. Check repository membership, token expiry, SSO requirements and protected-branch permissions. Public read access alone does not prove write access. The helper disables terminal prompts and reports authentication failures; it does not change credential settings or visibility.
