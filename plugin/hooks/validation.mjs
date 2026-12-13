@@ -10,6 +10,7 @@ export function validate(event) {
   if (event?.hook_event_name !== 'PostToolUse' || !['Write', 'Edit', 'MultiEdit'].includes(event.tool_name)) return null;
   const raw = event.tool_input?.file_path;
   if (typeof raw !== 'string' || !path.isAbsolute(event.cwd || '') || path.extname(raw).toLowerCase() !== '.json') return null;
+  if (/^(?:tsconfig|jsconfig)(?:\.[^/\\]+)?\.json$/i.test(path.basename(raw))) return null; // These commonly allow JSONC.
   if (evaluate({tool_name:'Read',tool_input:{file_path:raw},cwd:event.cwd})) return null;
   const root = fs.realpathSync(event.cwd), file = path.resolve(root, raw), rel = path.relative(root, file);
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || rel.split(path.sep).some(p => p.startsWith('.') || ['node_modules','vendor','dist','build'].includes(p))) return null;

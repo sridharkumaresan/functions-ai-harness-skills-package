@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { isDeepStrictEqual } from 'node:util';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -186,6 +186,11 @@ function contextReport(profile = 'standard') {
     descriptions += name + description;
     console.log(`${name}: entrypoint ~${estimate(text)} tokens; description ~${estimate(description)} tokens.`);
   }
+  let agentChars = 0;
+  if (profile === 'architect') for (const [rel, data] of selected) if (rel.startsWith('agents/')) {
+    const text = data.toString(); agentChars += (text.match(/^name: (.*)$/m)?.[1] || '').length + (text.match(/^description: (.*)$/m)?.[1] || '').length;
+  }
+  console.log(`Agent discovery ~${estimate(' '.repeat(agentChars))} tokens; agent bodies load on delegation.`);
   console.log(`${profile} skill names/descriptions ~${estimate(descriptions)} tokens. Character/4 estimates only: not model-tokenizer counts, live usage or billing. References load separately; installed files do not all enter context.`);
 }
 
@@ -201,7 +206,14 @@ function main() {
     else if (arg === '--target' && args.length && !args[0].startsWith('--')) target = args.shift();
     else throw Error('Unknown or incomplete option: ' + arg);
   }
-  if (action === 'doctor') {
+  if (action === 'compatibility') {
+    for (const command of ['git', 'claude']) {
+      const result = spawnSync(command, ['--version'], { encoding: 'utf8', timeout: 5000, maxBuffer: 16384, windowsHide: true });
+      if (result.status === 0) console.log(`${command}: ${result.stdout.trim().slice(0, 200)}`);
+      else { console.log(`${command}: unavailable; compatibility check BLOCKED`); process.exitCode = 2; }
+    }
+    console.log(`Node: ${process.version}. Version discovery only. Pilot skills, agents, command-plus-args hooks and managed-policy precedence on the actual client; no live version is certified by this package.`);
+  } else if (action === 'doctor') {
     const state = JSON.parse(read(safe(path.resolve(target), '.architect-harness/state.json')));
     checkState(path.resolve(target), state);
     if (state.settings) removeOwnedHook(path.resolve(target), state.settings);
@@ -213,7 +225,7 @@ function main() {
     for (const [rel, expected] of Object.entries(sums)) if (hash(read(safe(root, rel))) !== expected) throw Error('Checksum mismatch: ' + rel);
     console.log('Packaged checksums verified; this does not authenticate the publisher.');
   } else if (action === 'install' || action === 'uninstall') manage(action, target, apply, options);
-  else throw Error('Usage: architect-harness install|uninstall [--apply] [--target PATH] [--profile standard|lean|architect] [--guardrails], doctor [--target PATH], context, or verify (ZIP release only)');
+  else throw Error('Usage: architect-harness install|uninstall [--apply] [--target PATH] [--profile standard|lean|architect] [--guardrails], doctor [--target PATH], context [--profile PROFILE], compatibility, or verify (ZIP release only)');
 }
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   try { main(); } catch (e) { console.error(e.message); process.exitCode = 1; }

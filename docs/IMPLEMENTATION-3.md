@@ -24,3 +24,9 @@ Shortened global guidance, minimal sufficient engineering, concise professional 
 ## 2.3 — Orchestration and verification
 
 Added an optional architect profile with four tool-scoped agents, Fast/Standard/Architect routing, and optional PostToolUse static JSON validation plus SessionStart(compact) revalidation guidance. The existing PreToolUse controls remain unchanged. Hook registration/removal now owns exact event/entry pairs, preserves unrelated entries and reads legacy records. No Stop hook can create completion loops; no project commands run in hooks. Skill tests and profile preservation tests pass on macOS.
+
+## 2.4 — Repository intelligence
+
+Added an optional Node/Git metadata index with per-file reuse, symbols/exports, relative dependency edges, bounded reverse-impact queries and stale-query refusal. State must be ignored and repository-local. TypeScript AST parsing is opt-in and uses only an existing trusted compiler; the default lexical mode requires no dependencies. Eight isolated Git-fixture tests cover cache reuse, deletion, staleness, exclusions, symlinks, bounds and malformed state. Both modes remain approximate navigation, not semantic correctness evidence.
+
+The directory-form Node test invocation was not portable in the authoring runtime; replaced it with explicit test-file arguments. The complete suite below is the validation authority, not the failed intermediate runner invocation.
